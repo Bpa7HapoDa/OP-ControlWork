@@ -1,0 +1,8 @@
+{% extends 'cineboard/base.html' %}
+{% block content %}
+  <h2>Удалить фильм {{ object.title }}?</h2>
+  <form method="post">{% csrf_token %}
+    <button type="submit">Подтвердить</button>
+    <a href="{% url 'cineboard:movie_detail' object.pk %}">Отмена</a>
+  </form>
+{% endblock %}

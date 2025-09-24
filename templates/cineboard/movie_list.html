@@ -1,0 +1,57 @@
+{% extends 'cineboard/base.html' %}
+{% block title %}Список фильмов{% endblock %}
+{% block content %}
+<h1>Фильмы</h1>
+<form method="get" style="margin-bottom:1em;">
+  <input type="text" name="q" placeholder="Поиск по названию" value="{{ current_query }}">
+  <select name="genre">
+    <option value="">Все жанры</option>
+    {% for g in genres %}
+      <option value="{{ g.name }}" {% if current_genre|default:'' == g.name %}selected{% endif %}>{{ g.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Найти</button>
+  &nbsp;
+  <a href="?{% if current_query %}q={{ current_query }}&{% endif %}{% if current_genre %}genre={{ current_genre }}&{% endif %}sort=rating" 
+   {% if current_sort|default:'' == 'rating' %} style="font-weight:bold;"{% endif %}>
+   Сортировать по рейтингу
+</a>
+
+  &nbsp;|&nbsp;
+  <a href="?{% if current_query %}q={{ current_query }}&{% endif %}{% if current_genre %}genre={{ current_genre }}&{% endif %}sort=date"
+   {% if current_sort|default:'' == 'date' %} style="font-weight:bold;"{% endif %}>
+   Сортировать по дате
+</a>
+
+</form>
+
+<ul>
+  {% for movie in movies %}
+    <li>
+      <strong>{{ movie.title }}</strong> ({{ movie.genre }}) — <strong>рейтинг: {{ movie.rating }}</strong>
+      <br>
+      <small>Дата выхода: {{ movie.release_date }}</small><br>
+      <a href="{% url 'cineboard:movie_detail' movie.pk %}">Подробнее</a>
+      {% if user.is_authenticated and movie.created_by == user %}
+    | <a href="{% url 'cineboard:movie_edit' movie.pk %}">Изменить</a>
+    | <a href="{% url 'cineboard:movie_delete' movie.pk %}">Удалить</a>
+      {% elif user.is_authenticated and user.is_staff %}
+    | <a href="{% url 'cineboard:movie_edit' movie.pk %}">Изменить</a>
+    | <a href="{% url 'cineboard:movie_delete' movie.pk %}">Удалить</a>
+      {% endif %}
+
+    </li>
+  {% empty %}
+    <li>Фильмов нет.</li>
+  {% endfor %}
+</ul>
+
+{% if is_paginated %}
+  <div>
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Вперёд</a>{% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

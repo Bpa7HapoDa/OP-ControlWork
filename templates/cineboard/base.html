@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}CineBoard{% endblock %}</title>
+</head>
+<body>
+  <nav>
+    {% if user.is_authenticated %}
+      Привет, {{ user.username }} | <a href="{% url 'logout' %}">Выйти</a>
+    {% else %}
+      <a href="{% url 'login' %}">Войти</a> | <a href="{% url 'cineboard:register' %}">Регистрация</a>
+    {% endif %}
+    | <a href="{% url 'cineboard:movie_list' %}">Фильмы</a>
+    | <a href="{% url 'cineboard:movie_add' %}">Добавить фильм</a>
+  </nav>
+  <hr>
+  <div>
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
